@@ -4,8 +4,9 @@ name: Publish
 #   bump version → commit + tag (vX.Y.Z) → verify → publish to npm → push commit + tag.
 # Run it from the Actions tab: "Publish" → "Run workflow", pick a bump type.
 #
-# Required repo secret: NPM_TOKEN, an npm automation token with publish access to
-# the @nijam scope (Settings → Secrets and variables → Actions).
+# No npm token is involved: the package is published through npm trusted publishing
+# (OIDC). npmjs.com trusts this repository and this workflow file name (package
+# Settings → Trusted publisher), so renaming this file means updating that setting too.
 on:
   workflow_dispatch:
     inputs:
@@ -27,7 +28,7 @@ on:
 
 permissions:
   contents: write # push the version-bump commit + tag
-  id-token: write # npm provenance (public repo only)
+  id-token: write # npm trusted publishing (OIDC) and provenance
 
 # Never let two publishes overlap.
 concurrency:
@@ -95,10 +96,10 @@ jobs:
       # --access public: scoped (@nijam) packages are private by default.
       # --provenance: signed build attestation; needs a PUBLIC repo + id-token:write.
       #   If the repo is private, drop "--provenance".
+      # No token here: npm swaps this job's OIDC identity for a short-lived publish
+      # credential (trusted publishing; needs npm 11.5.1 or newer).
       - name: Publish to npm
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # Record the release in git only AFTER npm accepted it (publish is the one
       # irreversible step). Pushes to the branch the workflow was dispatched from.
