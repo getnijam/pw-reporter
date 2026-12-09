@@ -14,5 +14,5 @@
     "sourceMap": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "test", "playwright.config.ts"]
 }

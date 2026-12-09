@@ -48,6 +48,7 @@
     "build": "tsup src/index.ts src/cli.ts --format esm,cjs --dts --clean",
     "dev": "tsup src/index.ts src/cli.ts --format esm,cjs --dts --watch",
     "typecheck": "tsc --noEmit",
+    "test": "playwright test",
     "release": "pnpm build && pnpm publish --access public"
   },
   "peerDependencies": {
