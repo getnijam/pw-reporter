@@ -13,7 +13,8 @@ License: **MIT** (separate from the BSL platform, must be maximally adoptable, i
 - **Zero runtime dependencies.** Peer dep: `@playwright/test` (>=1.40). Built/tested on Node 22, supports Node 18+.
 - HTTP: **native `fetch`** only (no axios/node-fetch/undici/ofetch).
 - Build: `tsup` → dual ESM/CJS + `.d.ts` (`target: node18`).
-- Manual testing only, no automated suite in v0.1.
+- Tests: `npm test` (Playwright Test as a plain runner, `test/`) covers the client and the limit notice. Everything else is tested by hand against a sample suite.
+- **Monthly limit (HTTP 402)**: the API answers 402 `USAGE_LIMIT_REACHED` when the organization has used up `MAX_TESTS_PER_MONTH`. The client prints the notice from `src/limit.ts` once (count, reset date, and on nijam.dev only a pointer to self-hosting), then sends nothing more for the run except the request that finalizes it. The test run and its exit code are never affected. There are no plans and nothing to upgrade to: never word it that way.
 
 ## Layout
 ```
@@ -25,6 +26,7 @@ src/
   trace.ts      # TraceUploader, concurrency-capped trace uploads
   types.ts      # NijamReporterOptions + payload shapes
   log.ts        # [nijam]-prefixed warn/info
+  limit.ts      # the notice for HTTP 402 (monthly test limit reached)
   index.ts      # public entry, re-exports reporter
   cli.ts        # `nijam-pw` bin: fetch-failed subcommand (re-run only failures)
 ```
